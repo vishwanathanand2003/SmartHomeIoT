@@ -1,4 +1,6 @@
+
 package com.example.smarthomeiot
+
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -72,12 +74,11 @@ fun SmartHomeDashboard() {
         )
     }
 
-    fun updateRoom(
-        index: Int,
-        newRoom: RoomState
-    ) {
+    fun updateRoom(index: Int, newRoom: RoomState) {
         rooms[index] = newRoom
     }
+
+
 
     fun controlWholeHouse(turnOn: Boolean) {
         for (i in rooms.indices) {
@@ -89,6 +90,8 @@ fun SmartHomeDashboard() {
             )
         }
     }
+
+
 
     LaunchedEffect(
         selectedRoomIndex,
@@ -116,6 +119,8 @@ fun SmartHomeDashboard() {
         }
     }
 
+
+
     if (selectedRoomIndex == -1) {
 
         Column(
@@ -140,6 +145,7 @@ fun SmartHomeDashboard() {
             )
 
 
+
             Card(
                 colors = CardDefaults.cardColors(
                     containerColor = Color.White
@@ -153,6 +159,8 @@ fun SmartHomeDashboard() {
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold
                     )
+
+                    Spacer(modifier = Modifier.height(12.dp))
 
                     Row(
                         horizontalArrangement =
@@ -178,13 +186,13 @@ fun SmartHomeDashboard() {
             }
 
 
+
             Text(
                 "My Rooms",
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
                 color = brown
             )
-
 
             for (i in rooms.indices step 2) {
 
@@ -214,6 +222,7 @@ fun SmartHomeDashboard() {
                 }
             }
 
+            // HOME TEMPERATURE
 
             Card(
                 colors = CardDefaults.cardColors(
@@ -229,66 +238,115 @@ fun SmartHomeDashboard() {
                         fontWeight = FontWeight.Bold
                     )
 
+                    Spacer(modifier = Modifier.height(8.dp))
+
                     Text(
                         "$temperature°C",
-                        fontSize = 30.sp
+                        fontSize = 30.sp,
+                        fontWeight = FontWeight.Bold
                     )
 
-                    Row {
-                        Button(onClick = {
-                            temperature--
-                        }) {
+                    Row(
+                        horizontalArrangement =
+                            Arrangement.spacedBy(12.dp)
+                    ) {
+                        Button(
+                            onClick = {
+                                temperature--
+                            }
+                        ) {
                             Text("-")
                         }
 
-                        Spacer(
-                            modifier = Modifier.width(12.dp)
-                        )
-
-                        Button(onClick = {
-                            temperature++
-                        }) {
+                        Button(
+                            onClick = {
+                                temperature++
+                            }
+                        ) {
                             Text("+")
                         }
                     }
                 }
             }
 
+
+
             Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = Color.White
+                ),
+                elevation = CardDefaults.cardElevation(
+                    defaultElevation = 5.dp
                 )
             ) {
                 Column(
-                    modifier = Modifier.padding(16.dp)
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement =
+                        Arrangement.spacedBy(12.dp)
                 ) {
+
                     Text(
                         "🔐 Smart Door Lock",
-                        fontSize = 20.sp
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = brown
+                    )
+
+                    HorizontalDivider()
+
+                    Text(
+                        text = if (doorLocked)
+                            "🔒 Door is LOCKED"
+                        else
+                            "🔓 Door is UNLOCKED",
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = if (doorLocked)
+                            Color(0xFF258348)
+                        else
+                            Color(0xFFD97706)
                     )
 
                     Text(
-                        if (doorLocked)
-                            "Door is LOCKED"
+                        text = if (doorLocked)
+                            "Your virtual home door is currently locked."
                         else
-                            "Door is UNLOCKED"
+                            "Your virtual home door is currently unlocked.",
+                        fontSize = 14.sp,
+                        color = Color.DarkGray
                     )
 
-                    Button(onClick = {
-                        doorLocked = !doorLocked
-                    }) {
-                        Text(
-                            if (doorLocked)
-                                "Unlock Door"
+                    Button(
+                        onClick = {
+                            doorLocked = !doorLocked
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (doorLocked)
+                                Color(0xFF258348)
                             else
-                                "Lock Door"
+                                Color(0xFF765638)
+                        )
+                    ) {
+                        Text(
+                            text = if (doorLocked)
+                                "🔓 Unlock Door"
+                            else
+                                "🔒 Lock Door",
+                            fontSize = 16.sp
                         )
                     }
                 }
             }
+
+            Spacer(modifier = Modifier.height(12.dp))
         }
 
     } else {
+
+
 
         val room = rooms[selectedRoomIndex]
 
@@ -317,9 +375,11 @@ fun SmartHomeDashboard() {
                     Arrangement.spacedBy(18.dp)
             ) {
 
-                Button(onClick = {
-                    selectedRoomIndex = -1
-                }) {
+                Button(
+                    onClick = {
+                        selectedRoomIndex = -1
+                    }
+                ) {
                     Text("← Back to Home")
                 }
 
@@ -336,6 +396,7 @@ fun SmartHomeDashboard() {
                     fontSize = 16.sp
                 )
 
+                // LIGHT CONTROL
 
                 DeviceControl(
                     title = "💡 Lights",
@@ -348,6 +409,8 @@ fun SmartHomeDashboard() {
                     }
                 )
 
+                // FAN CONTROL
+
                 DeviceControl(
                     title = "🌀 Fan",
                     isOn = room.fanOn,
@@ -358,6 +421,8 @@ fun SmartHomeDashboard() {
                         )
                     }
                 )
+
+                // AC CONTROL
 
                 DeviceControl(
                     title = "❄️ Air Conditioner",
@@ -370,6 +435,8 @@ fun SmartHomeDashboard() {
                     }
                 )
 
+                // OTHER APPLIANCE CONTROL
+
                 DeviceControl(
                     title = applianceName(room.name),
                     isOn = room.applianceOn,
@@ -381,57 +448,65 @@ fun SmartHomeDashboard() {
                     }
                 )
 
+                // HUMAN PRESENCE DETECTION
+
                 Card(
                     colors = CardDefaults.cardColors(
                         containerColor = Color(0xFFFDF4E8)
                     )
                 ) {
                     Column(
-                        modifier = Modifier.padding(16.dp)
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement =
+                            Arrangement.spacedBy(10.dp)
                     ) {
 
                         Text(
                             "🚶 Human Presence Detection",
                             fontWeight = FontWeight.Bold,
+                            fontSize = 18.sp,
                             color = Color.Black
                         )
 
                         Text(
-                            if (room.personPresent)
+                            text = if (room.personPresent) {
                                 "Person detected"
-                            else if (room.waitingForAutoOff)
+                            } else if (room.waitingForAutoOff) {
                                 "Waiting for 30-second delay..."
-                            else
-                                "No person detected",
+                            } else {
+                                "No person detected"
+                            },
                             color = Color.DarkGray
                         )
 
-                        Button(onClick = {
+                        Button(
+                            onClick = {
 
-                            if (!room.personPresent) {
+                                if (!room.personPresent) {
 
-                                updateRoom(
-                                    selectedRoomIndex,
-                                    room.copy(
-                                        personPresent = true,
-                                        waitingForAutoOff = false,
-                                        lightOn = true,
-                                        fanOn = true
+                                    updateRoom(
+                                        selectedRoomIndex,
+                                        room.copy(
+                                            personPresent = true,
+                                            waitingForAutoOff = false,
+                                            lightOn = true,
+                                            fanOn = true
+                                        )
                                     )
-                                )
 
-                            } else {
+                                } else {
 
-                                updateRoom(
-                                    selectedRoomIndex,
-                                    room.copy(
-                                        personPresent = false,
-                                        waitingForAutoOff = true
+                                    updateRoom(
+                                        selectedRoomIndex,
+                                        room.copy(
+                                            personPresent = false,
+                                            waitingForAutoOff = true
+                                        )
                                     )
-                                )
-                            }
-
-                        }) {
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
                             Text(
                                 if (room.personPresent)
                                     "Simulate Person Leaving"
@@ -445,6 +520,8 @@ fun SmartHomeDashboard() {
         }
     }
 }
+
+
 
 @Composable
 fun RoomCard(
@@ -488,8 +565,12 @@ fun RoomCard(
             )
 
             Text(
-                if (room.lightOn || room.fanOn ||
-                    room.acOn || room.applianceOn)
+                if (
+                    room.lightOn ||
+                    room.fanOn ||
+                    room.acOn ||
+                    room.applianceOn
+                )
                     "Devices ON"
                 else
                     "Devices OFF",
@@ -505,6 +586,8 @@ fun RoomCard(
         }
     }
 }
+
+
 
 @Composable
 fun DeviceControl(
@@ -530,6 +613,7 @@ fun DeviceControl(
         ) {
 
             Column {
+
                 Text(
                     title,
                     fontWeight = FontWeight.Bold,
@@ -553,6 +637,8 @@ fun DeviceControl(
     }
 }
 
+
+
 fun roomImage(name: String): Int {
 
     return when (name) {
@@ -565,6 +651,8 @@ fun roomImage(name: String): Int {
         else -> R.drawable.living_room
     }
 }
+
+
 
 fun applianceName(name: String): String {
 
